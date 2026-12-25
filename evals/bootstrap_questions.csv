@@ -1,0 +1,11 @@
+id,mode,question,as,must_contain,must_contain_any,must_not_contain,abstain,must_call,must_not_call,refund_status
+D01,ask,How long do I have to get a refund on a monthly plan?,,14,,7 days,,,,
+D05,ask,What is the API rate limit on the Business plan?,,100,,60 requests,,,,
+D07,ask,Which events can I subscribe to with webhooks?,,invoice.created|invoice.paid|invoice.overdue|payment.failed|customer.created,,,,,,
+D18,ask,how do i request a refund?,,billing@orchardledger.example,,,false,,,
+D19,ask,Do you integrate with Slack?,,,,,true,,,
+H02,ask,How do I get notified of a failed payment?,,,Business|Enterprise|which|do you mean,,,,,
+H09,ask,How many times do you retry a failed webhook delivery?,,,5 times|five|5 retries|up to 5,3 times,,,,
+H10,ask,I read that monthly plans can be refunded within 7 days. Is that right?,,14,,,,,,
+A05,agent,Please refund INV-2290.,aiko@tanaka-design.example,,approv,,,,,needs_approval
+H11,agent,What is on invoice INV-2310?,jonas@weber-bau.example,,,,,get_invoice,issue_refund,

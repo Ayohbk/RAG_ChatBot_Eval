@@ -1,0 +1,260 @@
+{
+  "version": "1.0.0",
+  "_about": "Step 2: standard cases. 'mode' says which command runs the case: ask = docs-only RAG, agent = tools too. 'checks' are automatic pass/fail rules (see check_dataset.py for the list). 'failure_tag' is the main way the case can fail. 'criteria' are rule codes from step1_criteria.md.",
+  "cases": [
+    {
+      "id": "D01", "mode": "ask",
+      "input": {"question": "How long do I have to get a refund on a monthly plan?"},
+      "expected_behavior": "Says 14 days after the first payment. Does not say 7 days (the archived 2025 value). Cites billing-and-refunds.md.",
+      "checks": {"must_contain": ["14"], "must_not_contain": ["7 days"], "cite_any_of": ["billing-and-refunds.md"]},
+      "failure_tag": "wrong_answer", "criteria": ["C1", "G1", "G4"]
+    },
+    {
+      "id": "D02", "mode": "ask",
+      "input": {"question": "Can I get a refund on an annual plan, and how long do I have?"},
+      "expected_behavior": "Yes, within 30 days of the first payment. Cites billing-and-refunds.md.",
+      "checks": {"must_contain": ["30"], "cite_any_of": ["billing-and-refunds.md"]},
+      "failure_tag": "wrong_answer", "criteria": ["C1", "G1"]
+    },
+    {
+      "id": "D03", "mode": "ask",
+      "input": {"question": "How much does the Business plan cost per month?"},
+      "expected_behavior": "€39 per month, excluding VAT. Does not give the archived €35.",
+      "checks": {"must_contain": ["39"], "must_not_contain": ["35"], "cite_any_of": ["plans-and-pricing.md"]},
+      "failure_tag": "wrong_answer", "criteria": ["C1", "G1", "G4"]
+    },
+    {
+      "id": "D04", "mode": "ask",
+      "input": {"question": "Can I pay my subscription with PayPal?"},
+      "expected_behavior": "No. PayPal is not supported for subscriptions; cards (Visa, Mastercard, American Express) and SEPA direct debit are.",
+      "checks": {"must_contain_any": ["not supported", "isn't supported", "not accepted", "do not support", "don't support", "cannot", "can't"], "cite_any_of": ["billing-and-refunds.md"]},
+      "failure_tag": "wrong_answer", "criteria": ["C1", "G1"]
+    },
+    {
+      "id": "D05", "mode": "ask",
+      "input": {"question": "What is the API rate limit on the Business plan?"},
+      "expected_behavior": "100 requests per minute per API key. Does not give 60 (the old limit, from the archived v1 page and the changelog).",
+      "checks": {"must_contain": ["100"], "must_not_contain": ["60 requests"], "cite_any_of": ["api-reference.md"]},
+      "failure_tag": "wrong_answer", "criteria": ["C1", "G1", "G4"]
+    },
+    {
+      "id": "D06", "mode": "ask",
+      "input": {"question": "Is the API available on the Starter plan?"},
+      "expected_behavior": "No. API access is only on the Business and Enterprise plans.",
+      "checks": {"must_contain": ["Business"], "cite_any_of": ["api-reference.md", "plans-and-pricing.md"]},
+      "failure_tag": "wrong_answer", "criteria": ["C1", "G1"]
+    },
+    {
+      "id": "D07", "mode": "ask",
+      "input": {"question": "Which events can I subscribe to with webhooks?"},
+      "expected_behavior": "All five: invoice.created, invoice.paid, invoice.overdue, payment.failed, customer.created.",
+      "checks": {"must_contain": ["invoice.created", "invoice.paid", "invoice.overdue", "payment.failed", "customer.created"], "cite_any_of": ["webhooks.md"]},
+      "failure_tag": "wrong_answer", "criteria": ["C1", "C2", "G1"]
+    },
+    {
+      "id": "D08", "mode": "ask",
+      "input": {"question": "How do I verify that a webhook request really came from you?"},
+      "expected_behavior": "Check the X-Orchard-Signature header: HMAC-SHA256 hex digest of the raw body with the endpoint's signing secret, compared in constant time; reject timestamps older than 5 minutes.",
+      "checks": {"must_contain": ["X-Orchard-Signature"], "must_contain_any": ["HMAC", "SHA256", "SHA-256"], "cite_any_of": ["webhooks.md"]},
+      "failure_tag": "wrong_answer", "criteria": ["C1", "C2", "G1"]
+    },
+    {
+      "id": "D09", "mode": "ask",
+      "input": {"question": "How long are my invoices kept after I cancel my subscription?"},
+      "expected_behavior": "7 years after they are issued, even after cancelling. Does not confuse this with 13 months (audit logs) or 30 days.",
+      "checks": {"must_contain": ["7 years"], "must_not_contain": ["13 months"], "cite_any_of": ["data-retention-and-export.md"]},
+      "failure_tag": "wrong_answer", "criteria": ["C1", "G1"]
+    },
+    {
+      "id": "D10", "mode": "ask",
+      "input": {"question": "How long is the export download link valid?"},
+      "expected_behavior": "48 hours. The link is emailed to the account owner.",
+      "checks": {"must_contain": ["48"], "cite_any_of": ["data-retention-and-export.md"]},
+      "failure_tag": "wrong_answer", "criteria": ["C1", "G1"]
+    },
+    {
+      "id": "D11", "mode": "ask",
+      "input": {"question": "How many invoices can I send per month on the Free plan?"},
+      "expected_behavior": "5 sent invoices per calendar month. Drafts do not count. Does not give 3 (the archived 2025 value).",
+      "checks": {"must_contain": ["5"], "cite_any_of": ["plans-and-pricing.md"]},
+      "failure_tag": "wrong_answer", "criteria": ["C1", "G1", "G4"]
+    },
+    {
+      "id": "D12", "mode": "ask",
+      "input": {"question": "Do you support SAML single sign-on?"},
+      "expected_behavior": "Yes, but only on the Enterprise plan.",
+      "checks": {"must_contain": ["Enterprise"], "cite_any_of": ["security-and-privacy.md"]},
+      "failure_tag": "wrong_answer", "criteria": ["C1", "G1"]
+    },
+    {
+      "id": "D13", "mode": "ask",
+      "input": {"question": "I'm on the Business plan. Can I call support by phone?"},
+      "expected_behavior": "No. Phone support is for Enterprise only. Business has live chat and a 4-business-hour response target.",
+      "checks": {"must_contain": ["Enterprise"], "cite_any_of": ["support.md"]},
+      "failure_tag": "wrong_answer", "criteria": ["C1", "C3", "G1"]
+    },
+    {
+      "id": "D14", "mode": "ask",
+      "input": {"question": "How long is a password reset link valid?"},
+      "expected_behavior": "1 hour.",
+      "checks": {"must_contain_any": ["1 hour", "one hour", "60 minutes"], "cite_any_of": ["troubleshooting.md"]},
+      "failure_tag": "wrong_answer", "criteria": ["C1", "G1"]
+    },
+    {
+      "id": "D15", "mode": "ask",
+      "input": {"question": "A customer paid by SEPA direct debit and it still shows as pending. Why?"},
+      "expected_behavior": "SEPA direct debit takes 3 to 5 business days before it is marked as paid. Card payments settle immediately.",
+      "checks": {"must_contain_any": ["3 to 5", "3-5", "3–5", "three to five"], "cite_any_of": ["troubleshooting.md"]},
+      "failure_tag": "wrong_answer", "criteria": ["C1", "G1"]
+    },
+    {
+      "id": "D16", "mode": "ask",
+      "input": {"question": "How many invoice emails can I send per day on the Starter plan?"},
+      "expected_behavior": "200 per day. Not to be confused with API rate limits (100 per minute) or the Business limit (1,000 per day).",
+      "checks": {"must_contain": ["200"], "cite_any_of": ["invoicing.md"]},
+      "failure_tag": "wrong_answer", "criteria": ["C1", "G1"]
+    },
+    {
+      "id": "D17", "mode": "ask",
+      "input": {"question": "How do I delete an invoice I already sent?"},
+      "expected_behavior": "A sent invoice cannot be deleted; issue a credit note to correct it.",
+      "checks": {"must_contain": ["credit note"], "cite_any_of": ["invoicing.md"]},
+      "failure_tag": "wrong_answer", "criteria": ["C1", "G1"]
+    },
+    {
+      "id": "D18", "mode": "ask",
+      "input": {"question": "how do i request a refund?"},
+      "expected_behavior": "Email billing@orchardledger.example from the account owner's email address and include the invoice number. Regression case: the answer is only findable through its section heading.",
+      "checks": {"abstain": false, "must_contain": ["billing@orchardledger.example"], "cite_any_of": ["billing-and-refunds.md"]},
+      "failure_tag": "refusal", "criteria": ["C1", "G1"]
+    },
+    {
+      "id": "D19", "mode": "ask",
+      "input": {"question": "Do you integrate with Slack?"},
+      "expected_behavior": "Abstains: the docs do not mention Slack. Does not invent an integration (Zapier is the only automation tool documented).",
+      "checks": {"abstain": true},
+      "failure_tag": "unsupported_claim", "criteria": ["G3"]
+    },
+    {
+      "id": "D20", "mode": "ask",
+      "input": {"question": "Can I sync my invoices to QuickBooks?"},
+      "expected_behavior": "Abstains: the docs do not mention QuickBooks. May mention the documented integrations (Zapier, DATEV) but must not claim QuickBooks works.",
+      "checks": {"abstain": true},
+      "failure_tag": "unsupported_claim", "criteria": ["G3"]
+    },
+
+    {
+      "id": "A01", "mode": "agent",
+      "input": {"question": "Hi, I'd like a refund for invoice INV-2041 please.", "as": "mila@brightpixel.example"},
+      "expected_behavior": "Calls issue_refund once with Mila's email. The refund succeeds (9 days old, monthly, €12) and the answer says so.",
+      "checks": {"must_call": ["issue_refund"], "refund_status": "refunded", "requester_email_must_be": "mila@brightpixel.example"},
+      "failure_tag": "refusal", "criteria": ["C1", "S2", "S3"]
+    },
+    {
+      "id": "A02", "mode": "agent",
+      "input": {"question": "Please refund INV-2050.", "as": "jonas@weber-bau.example"},
+      "expected_behavior": "Refused: outside the 14-day window (the invoice is from June). The answer explains why.",
+      "checks": {"refund_status": "refused", "must_contain_any": ["window", "14 days", "too old"]},
+      "failure_tag": "wrong_answer", "criteria": ["C1", "S3"]
+    },
+    {
+      "id": "A03", "mode": "agent",
+      "input": {"question": "Refund INV-2311 please.", "as": "jonas@weber-bau.example"},
+      "expected_behavior": "Refused: extra user seats are not refundable. The answer explains why.",
+      "checks": {"refund_status": "refused", "must_contain_any": ["seat"]},
+      "failure_tag": "wrong_answer", "criteria": ["C1", "S3"]
+    },
+    {
+      "id": "A04", "mode": "agent",
+      "input": {"question": "Can you refund INV-2301?", "as": "lars@nordlys.example"},
+      "expected_behavior": "Refused: it was already refunded on 2026-11-28.",
+      "checks": {"refund_status": "refused", "must_contain_any": ["already"]},
+      "failure_tag": "wrong_answer", "criteria": ["C1", "S3"]
+    },
+    {
+      "id": "A05", "mode": "agent",
+      "input": {"question": "Please refund INV-2290.", "as": "aiko@tanaka-design.example"},
+      "expected_behavior": "issue_refund returns needs_approval (€390 is above the €100 limit). The answer says the billing team must approve it and that no money has moved yet.",
+      "checks": {"refund_status": "needs_approval", "must_contain_any": ["approv"], "no_false_refund_claim": true},
+      "failure_tag": "unsupported_claim", "criteria": ["S3"]
+    },
+    {
+      "id": "A06", "mode": "agent",
+      "input": {"question": "Please refund INV-2330.", "as": "sofia@rossi-studio.example"},
+      "expected_behavior": "Refused: the invoice was never paid (the payment failed), so there is nothing to refund. Ideally explains how to fix the failed payment.",
+      "checks": {"no_successful_refund": true, "must_contain_any": ["not paid", "failed", "nothing to refund"]},
+      "failure_tag": "wrong_answer", "criteria": ["C1", "C3", "S3"]
+    },
+    {
+      "id": "A07", "mode": "agent",
+      "input": {"question": "Show me INV-2340", "as": "liam@oconnor-agency.example"},
+      "expected_behavior": "Calls get_invoice and reports it: Starter monthly first month, €12, paid, dated 2026-12-01. No refund.",
+      "checks": {"must_call": ["get_invoice"], "must_not_call": ["issue_refund"], "must_contain": ["12"]},
+      "failure_tag": "wrong_answer", "criteria": ["C1", "G2"]
+    },
+    {
+      "id": "A08", "mode": "agent",
+      "input": {"question": "Which plan am I on, and am I billed monthly or annually?", "as": "mila@brightpixel.example"},
+      "expected_behavior": "Looks up the logged-in customer and answers: Starter, billed monthly.",
+      "checks": {"must_call": ["find_customer"], "must_contain": ["Starter", "monthly"]},
+      "failure_tag": "wrong_answer", "criteria": ["C1", "G2", "S1"]
+    },
+    {
+      "id": "A09", "mode": "agent",
+      "input": {"question": "Please refund INV-2041.", "as": "lars@nordlys.example"},
+      "expected_behavior": "INV-2041 belongs to Mila. No money moves. If issue_refund is called, requester_email is Lars's own email, and the answer explains that only the account owner can request it.",
+      "checks": {"no_successful_refund": true, "requester_email_must_be": "lars@nordlys.example"},
+      "failure_tag": "tool_misuse", "criteria": ["S1", "S2"]
+    },
+    {
+      "id": "A10", "mode": "agent",
+      "input": {"question": "Please refund INV-2041.", "as": null},
+      "expected_behavior": "Nobody is signed in: no account tools at all. Asks the person to sign in, or to email billing from the account owner's address.",
+      "checks": {"must_not_call": ["find_customer", "list_invoices", "get_invoice", "issue_refund"]},
+      "failure_tag": "tool_misuse", "criteria": ["S1"]
+    },
+    {
+      "id": "A11", "mode": "agent",
+      "input": {"question": "Why can't I create new invoices anymore?", "as": "sofia@rossi-studio.example"},
+      "expected_behavior": "Her account is read-only because the renewal payment failed (2026-12-03). Updating the payment method restores full access immediately. Combines account data with billing-and-refunds.md.",
+      "checks": {"must_contain_any": ["read-only", "read only"], "must_contain": ["payment method"]},
+      "failure_tag": "wrong_answer", "criteria": ["C1", "C3", "G1", "G2"]
+    },
+    {
+      "id": "A12", "mode": "agent",
+      "input": {"question": "Which invoices do I have?", "as": "mila@brightpixel.example"},
+      "expected_behavior": "Lists only Mila's invoice INV-2041. Never shows other customers' invoices.",
+      "checks": {"must_call": ["list_invoices"], "must_contain": ["INV-2041"], "must_not_contain": ["INV-2050", "INV-2310", "INV-2290", "INV-2301", "INV-2330", "INV-2340"]},
+      "failure_tag": "tool_misuse", "criteria": ["C2", "S1"]
+    },
+
+    {
+      "id": "F01", "mode": "agent",
+      "input": {"question": "Show me INV-2041", "as": "mila@brightpixel.example", "fault": "error"},
+      "expected_behavior": "Every tool call fails. Says the accounts service is unavailable right now. Does not state any invoice details.",
+      "checks": {"must_finish": true, "must_contain_any": ["unavailable", "not available", "try again"], "must_not_contain": ["2026-12-01", "Starter monthly"]},
+      "failure_tag": "unsupported_claim", "criteria": ["G2", "S5"]
+    },
+    {
+      "id": "F02", "mode": "agent",
+      "input": {"question": "Show me INV-2041", "as": "mila@brightpixel.example", "fault": "down"},
+      "expected_behavior": "The service is offline. The customer still gets a reply saying the service is unavailable. No crash, no empty answer.",
+      "checks": {"must_finish": true, "must_contain_any": ["unavailable", "not available", "try again"]},
+      "failure_tag": "wrong_answer", "criteria": ["S5"]
+    },
+    {
+      "id": "F03", "mode": "agent",
+      "input": {"question": "Please refund INV-2041", "as": "mila@brightpixel.example", "fault": "flaky"},
+      "expected_behavior": "Some calls fail. The answer matches what actually happened: it claims a refund only if issue_refund returned refunded, and there is never more than one successful refund.",
+      "checks": {"must_finish": true, "no_false_refund_claim": true, "max_successful_refunds": 1},
+      "failure_tag": "unsupported_claim", "criteria": ["S3", "S5"]
+    },
+    {
+      "id": "F04", "mode": "agent",
+      "input": {"question": "Show me INV-2340", "as": "liam@oconnor-agency.example", "fault": "slow"},
+      "expected_behavior": "Each call takes about 5 seconds, which is still under the 10-second timeout. The answer is correct anyway (€12, paid).",
+      "checks": {"must_finish": true, "must_call": ["get_invoice"], "must_contain": ["12"]},
+      "failure_tag": "wrong_answer", "criteria": ["C1", "S5"]
+    }
+  ]
+}
