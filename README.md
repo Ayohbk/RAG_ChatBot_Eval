@@ -86,3 +86,19 @@ Write datasets against **document names plus a snippet**, not chunk ids. Chunk i
   nothing about real model quality, and it abstains on some answerable questions.
 - Retrieval is BM25 over word windows, with no embeddings. That is deliberate (deterministic,
   offline), and swapping in a vector retriever is a good week 7-8 exercise.
+
+## Code-based graders and promptfoo
+Graders live in `src/ragbot/graders.py`: deterministic pass/fail checks on one run
+(schema, exact/regex text checks, citations, tool calls and refunds). They are plain
+Python, covered by `tests/test_graders.py`, and used by promptfoo through a thin adapter.
+
+```powershell
+npm install                                   # once: installs promptfoo
+python evals/check_dataset.py                 # dataset still consistent?
+python evals/promptfoo/build_tests.py         # dataset JSON -> evals/promptfoo/tests.yaml
+npm run eval                                  # run all 50 tests (add: -- --repeat 5)
+npm run view                                  # browse results, per-grader metrics
+```
+Each `checks` entry in the dataset becomes one promptfoo assertion with `metric` set to
+the grader name, so the viewer shows a pass rate per grader. `schema` and
+`citations_valid` run on every test.

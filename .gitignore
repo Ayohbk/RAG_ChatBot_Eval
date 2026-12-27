@@ -6,3 +6,4 @@ __pycache__/
 .venv/
 runs/
 evals/results/
+node_modules/

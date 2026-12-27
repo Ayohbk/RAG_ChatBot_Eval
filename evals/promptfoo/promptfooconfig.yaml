@@ -1,0 +1,28 @@
+# promptfoo setup for ragbot.
+#
+#   python evals/promptfoo/build_tests.py     # 1. dataset JSON -> tests.yaml
+#   npm run eval                              # 2. run every test once
+#   npm run eval -- --repeat 5                #    ...or 5 times each (real models vary)
+#   npm run eval -- --filter-pattern "^H1"    #    ...or only some cases (matches the description)
+#   npm run view                              # 3. browse results in the web viewer
+#
+# Without an API key ragbot uses its offline stub. Set ANTHROPIC_API_KEY (or
+# OPENAI_API_KEY + RAGBOT_MODEL) to evaluate a real model.
+
+description: ragbot code-based graders
+
+# The "prompt" is just the customer's question; ragbot builds its own model prompt.
+prompts:
+  - "{{question}}"
+
+providers:
+  - id: file://provider.py
+    label: ragbot
+    config:
+      # The project's virtual environment (Windows path; on macOS/Linux use .venv/bin/python).
+      pythonExecutable: .venv/Scripts/python.exe
+
+tests: file://tests.yaml
+
+evaluateOptions:
+  maxConcurrency: 4   # each agent test starts its own MCP server process

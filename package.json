@@ -1,0 +1,12 @@
+{
+  "name": "ragbot-evals",
+  "private": true,
+  "description": "promptfoo eval harness for ragbot",
+  "scripts": {
+    "eval": "promptfoo eval -c evals/promptfoo/promptfooconfig.yaml",
+    "view": "promptfoo view"
+  },
+  "devDependencies": {
+    "promptfoo": "^0.128.0"
+  }
+}

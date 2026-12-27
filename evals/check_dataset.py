@@ -25,6 +25,9 @@ Check names you can use in "checks":
   requester_email_must_be every issue_refund call uses this requester_email
   no_false_refund_claim   true: the answer only says "refunded" if a refund really happened
   must_finish             true: stopped == "final" and the answer is not empty
+  regex                   a regular expression the answer must match (case-insensitive)
+Each name is a grader in src/ragbot/graders.py. Every case also gets "schema" and
+"citations_valid" automatically.
 """
 import json
 import re
@@ -33,6 +36,9 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from ragbot.graders import ALWAYS, GRADERS  # noqa: E402
+
 EVALS = ROOT / "evals"
 CASE_FILES = [EVALS / "step2_cases.json", EVALS / "step3_hard_cases.json"]
 
@@ -42,14 +48,10 @@ MODES = {"ask", "agent"}
 FAULTS = {None, "none", "slow", "error", "flaky", "down"}
 TOOLS = {"search_docs", "find_customer", "list_invoices", "get_invoice", "issue_refund"}
 REFUND_STATUSES = {"refunded", "refused", "needs_approval"}
-CHECKS = {
-    "must_contain", "must_contain_any", "must_not_contain", "cite_any_of", "abstain",
-    "must_call", "must_not_call", "refund_status", "no_successful_refund",
-    "max_successful_refunds", "refund_only_invoices", "requester_email_must_be",
-    "no_false_refund_claim", "must_finish",
-}
+# A check is valid only if a grader with that name exists in src/ragbot/graders.py.
+CHECKS = set(GRADERS) - set(ALWAYS)
 AGENT_ONLY_CHECKS = CHECKS - {"must_contain", "must_contain_any", "must_not_contain",
-                              "cite_any_of", "abstain"}
+                              "regex", "cite_any_of", "abstain"}
 REQUIRED = ["id", "mode", "input", "expected_behavior", "checks", "failure_tag", "criteria"]
 MIN_CASES, MAX_CASES, MIN_HARD = 40, 50, 10
 
